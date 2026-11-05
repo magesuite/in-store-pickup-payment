@@ -3,4 +3,16 @@
     <type name="Magento\Payment\Model\Checks\ZeroTotal">
         <plugin name="allow_zero_totals_to_pass_validation" type="MageSuite\InStorePickupPayment\Plugin\Payment\Model\Checks\AllowZeroTotal" sortOrder="10" />
     </type>
+    <type name="Magento\Quote\Model\ValidationRules\QuoteValidationComposite">
+        <arguments>
+            <argument name="validationRules" xsi:type="array">
+                <item name="InStorePickupPaymentValidationRule" xsi:type="object">MageSuite\InStorePickupPayment\Model\Quote\ValidationRule\InStorePickupPaymentValidationRule</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="MageSuite\InStorePickupPayment\Model\Quote\ValidationRule\InStorePickupPaymentValidationRule">
+        <arguments>
+            <argument name="generalMessage" xsi:type="string" translatable="true">The selected payment method cannot be used with the selected delivery method. Please choose a different payment method.</argument>
+        </arguments>
+    </type>
 </config>
