@@ -1,34 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
 namespace MageSuite\InStorePickupPayment\Observer;
 
 class DisableAllPaymentMethodsForInStorePickup implements \Magento\Framework\Event\ObserverInterface
 {
-    protected $cart;
-
-    public function __construct(\Magento\Checkout\Model\Cart $cart)
-    {
-        $this->cart = $cart;
+    public function __construct(
+        protected \MageSuite\InStorePickupPayment\Model\IsPaymentMethodAllowedForShippingMethod $isPaymentMethodAllowedForShippingMethod
+    ) {
     }
 
-    /**
-     * @param \Magento\Framework\Event\Observer $observer
-     */
-    public function execute(\Magento\Framework\Event\Observer $observer)
+    public function execute(\Magento\Framework\Event\Observer $observer): void
     {
-        $shippingMethod = $this->cart->getQuote()->getShippingAddress()->getShippingMethod();
-        $paymentMethod = $observer->getEvent()->getMethodInstance()->getCode();
+        $quote = $observer->getEvent()->getQuote();
 
-        if ($paymentMethod != \MageSuite\InStorePickupPayment\Model\Payment\InStorePickup::PAYMENT_METHOD_INSTOREPICKUPPAYMENT_CODE &&
-            $shippingMethod == \Magento\InventoryInStorePickupShippingApi\Model\Carrier\InStorePickup::DELIVERY_METHOD) {
-                $checkResult = $observer->getEvent()->getResult();
-                $checkResult->setData('is_available', false);
+        if ($quote === null) {
+            return;
         }
 
-        if ($paymentMethod == \MageSuite\InStorePickupPayment\Model\Payment\InStorePickup::PAYMENT_METHOD_INSTOREPICKUPPAYMENT_CODE &&
-            $shippingMethod != \Magento\InventoryInStorePickupShippingApi\Model\Carrier\InStorePickup::DELIVERY_METHOD) {
-                $checkResult = $observer->getEvent()->getResult();
-                $checkResult->setData('is_available', false);
+        if ($this->isPaymentMethodAllowedForShippingMethod->execute($quote, $observer->getEvent()->getMethodInstance()->getCode())) {
+            return;
         }
+
+        $observer->getEvent()->getResult()->setData('is_available', false);
     }
 }
